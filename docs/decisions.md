@@ -31,3 +31,15 @@ notes that do not change the product contract are not recorded here.
 | D23 | Fixture 02 and fixture 10 answer keys revised per Leo's release decisions and stored separately in `evaluation/expected-revised/`; the original keys and all recorded outputs are untouched. `score.py --keys` selects the key set. | **approved** by Leo, 2026-09-23 (revision requested); revised text is the implementing session's | Keeps the historical record and the revised expectation side by side. |
 | D24 | The packaged taxonomy still lists "a stated conclusion that is wrong in a way the evidence shows" under `reasoning_calculation`. The revised key for fixture 10 only allows that category when no cause or causal step is asserted. Aligning the taxonomy wording is deferred; not changed in V0.1.1. | proposed (deferred) | Leo asked for no further contract changes in this release. |
 | D25 | Final V0.1.1 release package is `dist/agent-failure-analysis-0.1.1.zip`, sha256 `0b93e7c01de2ebdbfb2a96001fb2b01b8e5100d7f902d6ff392552b51d8c4a9a`, built at `77af62c` and reproducible byte-for-byte from the final commit. It differs from `b06149…` (named in Leo's final-check request) only in the D17 sentence in `references/evidence-contract.md`; Leo's rule that a reference change invalidates the tested package made this the package to test. All three frozen end-to-end cases passed against it (`evaluation/e2e-final/`). Recorded as release-ready for Leo's review. The release lives on branch `review/v0-release`; `main` remains at `da42828`. | proposed (release-readiness awaits Leo) | The hash substitution is the consequence of applying the D17 condition inside a packaged reference; Leo has not yet seen it. |
+
+## December 2026 review follow-up
+
+These entries record this pass. Historical decisions and frozen labels
+above retain their original scope.
+
+| # | Decision | Status | Why |
+|---|---|---|---|
+| D26 | Keep the exact D25 ZIP. Ship the current installation note, licence and optional converter beside it with SHA-256 checksums. | Implementation choice for review | Both hosts exercise the same skill. Its internal installation note dates from September. |
+| D27 | Accept a schema 1 text-only Agent Workflow Orchestrator swarm export via a standalone converter. The skill still reads only bundles or wrapped logs. | Adapter requested by Leo, projection for review | The installed contract, seven categories and manual interpretation boundary remain unchanged. |
+| D28 | Reuse the three frozen synthetic cases. Count every Codex launch including infrastructure failure. No live replacement runs. | Three-trial limit set by Leo | [Protocol](../evaluation/codex/PROTOCOL.md) and prompts frozen at e989f73. [Results](../evaluation/codex/RESULTS.md) include a missing report for A and a severity miss for C. |
+| D29 | Keep the recorded Codex reports unchanged. Separate offline reproducibility from compatibility and human review. | Publication held for Leo | A citation can be exact while an interpretation exceeds the evidence. See the [review record](../evaluation/RELEASE-REVIEW.md). |

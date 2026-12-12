@@ -1,0 +1,9 @@
+# Checkout conversion would invalidate the package and recorded SHA-256 values.
+skills/agent-failure-analysis/** text eol=lf
+evaluation/** -text
+examples/** -text
+
+# The deterministic renderer ends two header lines with Markdown hard breaks.
+# Replay compares the complete rendered files byte for byte.
+evaluation/**/report.md whitespace=-blank-at-eol
+examples/*/report.md whitespace=-blank-at-eol

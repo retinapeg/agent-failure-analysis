@@ -12,6 +12,7 @@ flowchart LR
     subgraph IN["Evidence (user-supplied, frozen)"]
         B["bundle.json\n(afa-bundle/1)"]
         L["plain text log"]
+        O["Orchestrator swarm export\nschema 1"]
     end
 
     subgraph PY["Python helper: trace_tools.py (deterministic, stdlib, no network)"]
@@ -28,6 +29,7 @@ flowchart LR
     end
 
     L --> W --> B
+    O --> X["Optional standalone awo_to_bundle.py"] --> B
     B --> V --> P
     P -->|"snapshot.json\nevidence.json"| A
     S --> A
@@ -73,12 +75,26 @@ evaluation/expected/                answer keys (not packaged)
 evaluation/RUBRIC.md, RESULTS.md    review rubric and recorded results
 examples/                           example bundles and the reports produced from them
 scripts/build_release.py            builds dist/agent-failure-analysis-<version>.zip
+scripts/awo_to_bundle.py            optional local conversion before the skill runs
+evaluation/verify_release.py        offline archive and report replay
 docs/                               this file and decisions.md
 ```
+
+## Outside the skill
+
+The [Orchestrator converter](awo-adapter.md) projects one local ledger
+export into the same input schema. `provenance.original_sha256` identifies
+the export. The checker binds citations to the converted snapshot. A saved
+prompt documents assembly only. It cannot show what the model received.
+
+The [release verifier](../evaluation/RELEASE-REVIEW.md) loads the helper
+from the pinned ZIP, checks the recorded trials and mutates one citation at
+a time in memory. It runs outside the analysis workflow. No answer key,
+evaluation code or converter goes into the skill folder.
 
 ## What is deliberately absent
 
 No dashboard, database, web server, inference API, telemetry, vector store,
 MCP service, second model client, autonomous repair, handover feature, or
-adapters for vendor trace formats. Each would widen the surface that has to
-be trusted and none is needed to answer "what does this trace show".
+native vendor trace parsers. The single supported Orchestrator projection
+reads an existing file without connecting to a running system.

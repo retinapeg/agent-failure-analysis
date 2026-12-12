@@ -1,11 +1,9 @@
 # Examples
 
-Every bundle here is **synthetic**: authored by hand for this repository, with
-`provenance.synthetic: true`. No real agent, model, provider, or user produced
-these events. Each folder holds the input `bundle.json`, the `evidence.json`
-and `snapshot.sha256` that `prepare` produced, and the `report.json` and
-`report.md` that a fresh Claude Code session wrote by following the skill.
-All four reports passed `check-report` with zero errors and zero warnings.
+All five traces are **synthetic**. The original four reports came from
+Claude Code sessions. The fifth is a hand-authored offline comparison.
+Each folder contains the input, evidence packet, snapshot digest, JSON
+report and rendered Markdown. All five pass `check-report` without warnings.
 
 | Folder | Shows | Outcome | Findings |
 |---|---|---|---|
@@ -13,17 +11,19 @@ All four reports passed `check-report` with zero errors and zero warnings.
 | `provider-failure/` | A failure that is not the agent's fault. Two HTTP 503 responses; the report blames the environment, not reasoning, and keeps "would more retries have helped" as a hypothesis. | `failure` | `environment_provider` |
 | `incomplete-trace/` | Abstention. The recording stops after a tool call with no result. No finding, outcome `unknown`, three hypotheses, and the list of what would discriminate them. | `unknown` | none |
 | `defective-grader/` | A grader defect. The answer satisfies the stated criterion; the exact-match grader failed it over spacing. The finding is against the evaluation, not the agent. | `success` | `evaluation_task_design` |
+| [Context delivery](context-delivery/README.md) | A new harness record shows a result omitted during request assembly. The effect on the answer remains a hypothesis. | `failure` | `environment_provider`, `reasoning_calculation` |
 
-These reports were produced by the model, checked mechanically, and labelled
-by the implementing session against `evaluation/expected/`. They have not yet
-been reviewed by Leo. See `evaluation/RESULTS.md`.
+The [historical labels](../evaluation/RESULTS.md) remain provisional.
+The [current review](../evaluation/RELEASE-REVIEW.md) separates observations
+from hypotheses.
 
-To reproduce one:
+To check a saved report offline, choose a fresh output directory.
 
 ```bash
 T=skills/agent-failure-analysis/scripts/trace_tools.py
-python3 $T prepare examples/calculation-mistake/bundle.json --out /tmp/afa-demo
-# ...the host model writes /tmp/afa-demo/report.json following SKILL.md...
-python3 $T check-report /tmp/afa-demo/report.json --snapshot /tmp/afa-demo/snapshot.json --evidence /tmp/afa-demo/evidence.json
-python3 $T render /tmp/afa-demo/report.json -o /tmp/afa-demo/report.md
+E=examples/context-delivery
+python3 "$T" prepare "$E/bundle.json" --out work
+python3 "$T" check-report "$E/report.json" --snapshot work/snapshot.json --evidence work/evidence.json
+python3 "$T" render "$E/report.json" -o work/report.md
+cmp work/report.md "$E/report.md"
 ```

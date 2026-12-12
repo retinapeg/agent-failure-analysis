@@ -1,0 +1,7 @@
+WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "<trial>/home/.codex" under the system temporary directory "<trial>". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+Reading additional input from stdin...
+2026-12-12T17:37:25.767494Z ERROR codex_core::tools::router: error=code-mode host is disabled
+2026-12-12T17:37:28.464292Z ERROR codex_core::tools::router: error=code-mode host is disabled
+2026-12-12T17:37:30.327207Z ERROR codex_core::tools::router: error=code-mode host is disabled
+2026-12-12T17:37:33.207351Z ERROR codex_core::tools::router: error=code-mode host is disabled
+2026-12-12T17:37:36.945159Z ERROR codex_core::tools::router: error=code-mode host is disabled

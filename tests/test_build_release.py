@@ -43,3 +43,40 @@ def test_secret_scan_blocks_packaging(tmp_path, monkeypatch):
     bad.write_text("token: AKIAABCDEFGHIJKLMNOP\n", encoding="utf-8")
     hits = mod.scan_secrets([bad])
     assert hits and "AKIA" in hits[0]
+
+
+def test_release_companions_are_checksummed_separately(tmp_path):
+    subprocess.run([sys.executable, "-I", BUILD, "--out", tmp_path], check=True)
+    archive, = tmp_path.glob("*.zip")
+    paths = [REPO / "docs/INSTALL.md", REPO / "LICENSE", REPO / "scripts/awo_to_bundle.py"]
+    for src in paths:
+        assert (tmp_path / src.name).read_bytes() == src.read_bytes()
+    files = [archive, archive.with_suffix(".zip.sha256"), *(tmp_path / p.name for p in paths)]
+    sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(files)]
+    assert (tmp_path / "SHA256SUMS").read_text().splitlines() == sums
+    with zipfile.ZipFile(archive) as zf:
+        assert len(zf.namelist()) == 8
+        assert not any(n.endswith("awo_to_bundle.py") for n in zf.namelist())
+
+
+def test_refuse_unexpected_install_files_and_output_symlinks(tmp_path, monkeypatch):
+    import shutil
+    import pytest
+
+    spec = importlib.util.spec_from_file_location("build_release", BUILD)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    skill = shutil.copytree(mod.SKILL_DIR, tmp_path / "skill")
+    monkeypatch.setattr(mod, "SKILL_DIR", skill)
+    private = tmp_path / "private"
+    private.write_bytes(b"unchanged")
+    dest = tmp_path / "dist"
+    dest.mkdir()
+    (dest / "LICENSE").symlink_to(private)
+    with pytest.raises(SystemExit, match="symlink"):
+        mod.build(dest)
+    assert private.read_bytes() == b"unchanged"
+    (skill / "answer-keys.json").write_text("{}")
+    with pytest.raises(SystemExit, match="six approved release files"):
+        mod.build(dest)
+    assert not list(dest.glob("*.zip"))

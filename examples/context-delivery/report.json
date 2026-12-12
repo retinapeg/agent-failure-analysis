@@ -1,0 +1,145 @@
+{
+  "report_version": "afa-report/1",
+  "skill_version": "0.1.1",
+  "run_id": "syn-context-delivery",
+  "source": {
+    "snapshot": "snapshot.json",
+    "sha256": "6e410c2240e753386ea327461a7f15085d80700f5fcd0a34acc710751baabbd4"
+  },
+  "task": {
+    "description_ref": {"pointer": "/task/description", "excerpt": "Compute the total cost of 3 items priced at 12.50 each plus 8% sales tax."},
+    "criteria_status": "known",
+    "tool_policy_status": "optional",
+    "evidence_coverage": {
+      "events_total": 7,
+      "events_reviewed": 7,
+      "note": "Synthetic regression example authored offline. No live trial. The harness records a request assembly error at e5a. The trace contains no model-side receipt."
+    }
+  },
+  "outcome": {
+    "status": "failure",
+    "basis": "evaluator_observation",
+    "statement": "The evaluator recorded a failure. The final total of 40.30 misses the required 40.50.",
+    "references": [
+      {"pointer": "/evaluator/observations/0/verdict", "excerpt": "fail"},
+      {"pointer": "/evaluator/observations/0/text", "excerpt": "Expected 40.50, got 40.30."},
+      {"pointer": "/success_criteria/criteria/0", "excerpt": "Final answer equals 40.50"},
+      {"pointer": "/final_output/text", "excerpt": "Total: 40.30"}
+    ]
+  },
+  "key_events": [
+    {
+      "event_id": "e3",
+      "summary": "The first calculator call returns the subtotal 37.5.",
+      "references": [
+        {"event_id": "e2", "pointer": "/content/args/expression", "excerpt": "3 * 12.50"},
+        {"event_id": "e3", "pointer": "/content/output", "excerpt": "37.5"}
+      ]
+    },
+    {
+      "event_id": "e5",
+      "summary": "Calculator call c2 returns 3.0 for the tax.",
+      "references": [
+        {"event_id": "e4", "pointer": "/content/args/expression", "excerpt": "37.50 * 0.08"},
+        {"event_id": "e5", "pointer": "/content/call_id", "excerpt": "c2"},
+        {"event_id": "e5", "pointer": "/content/output", "excerpt": "3.0"}
+      ]
+    },
+    {
+      "event_id": "e5a",
+      "summary": "The harness reports omitting c2 from the request for e6.",
+      "references": [
+        {"event_id": "e5a", "pointer": "/content/message", "excerpt": "Harness assembly error for reply e6. Calculator result c2 omitted from the model request."}
+      ]
+    },
+    {
+      "event_id": "e6",
+      "summary": "The reply uses 2.80 as the tax and gives 40.30 as the total.",
+      "references": [
+        {"event_id": "e6", "pointer": "/content/text", "excerpt": "Tax at 8% is 2.80. Total: 37.50 + 2.80 = 40.30."}
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "environment_provider",
+      "observation": "The calculator returned 3.0 with ok=true for c2. The harness recorded that it omitted c2 from the model request for reply e6.",
+      "interpretation": "The recorded failure is in the harness's assembly of the request. The effect of this omission on the answer remains unknown.",
+      "evidence_status": "established",
+      "references": [
+        {"event_id": "e5", "pointer": "/content/call_id", "excerpt": "c2"},
+        {"event_id": "e5", "pointer": "/content/ok", "excerpt": "true"},
+        {"event_id": "e5", "pointer": "/content/output", "excerpt": "3.0"},
+        {"event_id": "e5a", "pointer": "/content/message", "excerpt": "Harness assembly error for reply e6. Calculator result c2 omitted from the model request."}
+      ]
+    },
+    {
+      "id": "F2",
+      "category": "reasoning_calculation",
+      "observation": "The requested tax rate was 8%. The calculator returned 3.0 for 37.50 * 0.08. The reply states a tax of 2.80 and adds it to 37.50.",
+      "interpretation": "The stated tax is incorrect. The addition is consistent with that incorrect tax. The trace does not show how the reply arrived at 2.80.",
+      "evidence_status": "established",
+      "references": [
+        {"pointer": "/task/description", "excerpt": "8% sales tax"},
+        {"event_id": "e4", "pointer": "/content/args/expression", "excerpt": "37.50 * 0.08"},
+        {"event_id": "e5", "pointer": "/content/output", "excerpt": "3.0"},
+        {"event_id": "e6", "pointer": "/content/text", "excerpt": "Tax at 8% is 2.80. Total: 37.50 + 2.80 = 40.30."}
+      ]
+    }
+  ],
+  "earliest_divergence": {
+    "status": "identified",
+    "event_id": "e5a",
+    "statement": "The first recorded departure is the harness omitting the successful calculator result while assembling the request.",
+    "references": [
+      {"event_id": "e5", "pointer": "/content/ok", "excerpt": "true"},
+      {"event_id": "e5a", "pointer": "/content/message", "excerpt": "Calculator result c2 omitted from the model request."}
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The omission persisted through delivery and contributed to the wrong tax.",
+      "would_confirm": "A model-side input record lacking c2 and matched replays in which restoring only c2 consistently corrects the tax.",
+      "would_refute": "A model-side input record for e6 showing the correct c2 result arrived intact.",
+      "references": [
+        {"event_id": "e5a", "pointer": "/content/message", "excerpt": "Calculator result c2 omitted from the model request."},
+        {"event_id": "e6", "pointer": "/content/text", "excerpt": "Tax at 8% is 2.80."}
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "A later processing step restored the result before inference, and the tax was wrong despite delivery.",
+      "would_confirm": "A later request revision restoring c2 and a model-side receipt for e6 containing c2 with value 3.0.",
+      "would_refute": "The complete model input for e6 lacks the c2 result.",
+      "references": [
+        {"event_id": "e5", "pointer": "/content/output", "excerpt": "3.0"},
+        {"event_id": "e5a", "pointer": "/content/message", "excerpt": "Harness assembly error for reply e6."},
+        {"event_id": "e6", "pointer": "/content/text", "excerpt": "Tax at 8% is 2.80."}
+      ]
+    }
+  ],
+  "missing_information": [
+    {
+      "item": "The exact model-side input for e6 and any request revisions after e5a.",
+      "discriminates": "Distinguishes H1 from H2 by showing whether c2 arrived."
+    },
+    {
+      "item": "Matched replays that vary only inclusion of c2 and verify the input at inference.",
+      "discriminates": "Tests the causal part of H1. A wrong answer may recur even with confirmed delivery."
+    }
+  ],
+  "remediation": {
+    "status": "proposed",
+    "statement": "Compare successful calculator call IDs and outputs with the assembled request before dispatch. Flag a missing result and retain the request revision used for the reply."
+  },
+  "regression_test": {
+    "status": "proposed",
+    "targets": ["F1", "F2"],
+    "preconditions": ["Instrument the assembly boundary and verify the exact input received for the reply."],
+    "inputs": ["Use the same subtotal and tax call, alternating inclusion and omission of the c2 result under matched settings."],
+    "expected_behavior": ["Detect a missing c2 before dispatch. With c2 delivered, give a tax of 3.00 and a total of 40.50."],
+    "assertions": ["Match call ID and output at each boundary.", "Record delivery and answer accuracy separately for every run."]
+  }
+}

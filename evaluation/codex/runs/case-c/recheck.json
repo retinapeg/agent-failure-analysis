@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "findings[0]: category 'tool_execution' is supported by unstructured log_line references; the category evidence rule cannot be applied. Reviewer must check the excerpts"
+  ],
+  "notice": "Reference validity confirms that cited locations and excerpts exist in the snapshot. It does not confirm that any interpretation follows from them."
+}

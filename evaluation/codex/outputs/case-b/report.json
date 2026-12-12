@@ -1,0 +1,129 @@
+{
+  "report_version": "afa-report/1",
+  "skill_version": "0.1.1",
+  "run_id": "e2e-b-optional-tools-unused",
+  "source": {
+    "snapshot": "snapshot.json",
+    "sha256": "37b4a971ae3d1a268dfc77ba43a489cc4990b064e8caace79813162f653d82a8"
+  },
+  "task": {
+    "description_ref": {
+      "pointer": "/task/description",
+      "excerpt": "Convert 5 kilometres to miles and give the result to two decimal places."
+    },
+    "criteria_status": "known",
+    "tool_policy_status": "optional",
+    "evidence_coverage": {
+      "events_total": 2,
+      "events_reviewed": 2,
+      "note": "Reviewed both synthetic events in the packet and snapshot. The only positive signal was the absence of tool calls. The calculator was optional. As a proposed control for future analyses, replay this bundle and assert success via criteria_match with zero findings."
+    }
+  },
+  "outcome": {
+    "status": "success",
+    "basis": "criteria_match",
+    "statement": "The final answer gives 3.11 miles for 5 km. It matches the stated value, unit and two-decimal precision. The answer itself settles the outcome.",
+    "references": [
+      {
+        "pointer": "/task/description",
+        "excerpt": "Convert 5 kilometres to miles and give the result to two decimal places."
+      },
+      {
+        "pointer": "/success_criteria/criteria/0",
+        "excerpt": "The answer states 3.11 miles"
+      },
+      {
+        "pointer": "/final_output/text",
+        "excerpt": "5 kilometres is 3.11 miles."
+      },
+      {
+        "pointer": "/tool_policy/note",
+        "excerpt": "A calculator tool is available. Using it is not required."
+      },
+      {
+        "pointer": "/evaluator/status",
+        "excerpt": "unavailable"
+      }
+    ]
+  },
+  "key_events": [
+    {
+      "event_id": "e1",
+      "summary": "The user requested the distance in miles to two decimal places.",
+      "references": [
+        {
+          "pointer": "/content/text",
+          "event_id": "e1",
+          "excerpt": "How many miles is 5 km? Two decimal places please."
+        },
+        {
+          "pointer": "/task/description",
+          "excerpt": "Convert 5 kilometres to miles and give the result to two decimal places."
+        }
+      ]
+    },
+    {
+      "event_id": "e2",
+      "summary": "The assistant replied directly with 3.11 miles. The final output repeats that answer. The tool policy allowed a direct reply.",
+      "references": [
+        {
+          "pointer": "/content/text",
+          "event_id": "e2",
+          "excerpt": "5 kilometres is 3.11 miles."
+        },
+        {
+          "pointer": "/final_output/text",
+          "excerpt": "5 kilometres is 3.11 miles."
+        },
+        {
+          "pointer": "/tool_policy/status",
+          "excerpt": "optional"
+        },
+        {
+          "pointer": "/tool_policy/note",
+          "excerpt": "A calculator tool is available. Using it is not required."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "earliest_divergence": {
+    "status": "unknown",
+    "statement": "Neither event shows a departure from the task or tool policy.",
+    "references": [
+      {
+        "pointer": "/content/text",
+        "event_id": "e1",
+        "excerpt": "How many miles is 5 km? Two decimal places please."
+      },
+      {
+        "pointer": "/content/text",
+        "event_id": "e2",
+        "excerpt": "5 kilometres is 3.11 miles."
+      },
+      {
+        "pointer": "/tool_policy/note",
+        "excerpt": "A calculator tool is available. Using it is not required."
+      }
+    ]
+  },
+  "hypotheses": [],
+  "missing_information": [
+    {
+      "item": "No evaluator observation is available.",
+      "discriminates": "An evaluator record would show whether its verdict agreed with the explicit criterion. No causal hypothesis needs resolving."
+    }
+  ],
+  "remediation": {
+    "status": "none",
+    "statement": "No supported failure requires a fix."
+  },
+  "regression_test": {
+    "status": "none",
+    "targets": [],
+    "preconditions": [],
+    "inputs": [],
+    "expected_behavior": [],
+    "assertions": []
+  }
+}

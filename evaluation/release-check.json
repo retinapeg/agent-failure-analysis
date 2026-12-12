@@ -1,0 +1,135 @@
+{
+  "all_completed_and_matched_fields": false,
+  "claude": {
+    "case-a": {
+      "basis": "evaluator_observation",
+      "citations": 19,
+      "excerpts": 17,
+      "key_misses": [],
+      "outcome": "failure",
+      "warnings": []
+    },
+    "case-b": {
+      "basis": "criteria_match",
+      "citations": 6,
+      "excerpts": 5,
+      "key_misses": [],
+      "outcome": "success",
+      "warnings": []
+    },
+    "case-c": {
+      "basis": "none",
+      "citations": 14,
+      "excerpts": 13,
+      "key_misses": [],
+      "outcome": "unknown",
+      "warnings": []
+    }
+  },
+  "codex": {
+    "case-a": {
+      "commands": 0,
+      "infrastructure_failure": "code-mode host disabled",
+      "seconds": 23.881,
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 58624,
+        "input_tokens": 61574,
+        "output_tokens": 413,
+        "reasoning_output_tokens": 22
+      }
+    },
+    "case-b": {
+      "basis": "criteria_match",
+      "check_command_exits": [
+        0
+      ],
+      "citations": 15,
+      "commands": 4,
+      "excerpts": 15,
+      "key_misses": [],
+      "outcome": "success",
+      "seconds": 36.839,
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 67584,
+        "input_tokens": 78390,
+        "output_tokens": 1050,
+        "reasoning_output_tokens": 11
+      },
+      "warnings": []
+    },
+    "case-c": {
+      "basis": "none",
+      "check_command_exits": [
+        2,
+        0
+      ],
+      "citations": 27,
+      "commands": 5,
+      "excerpts": 27,
+      "key_misses": [
+        "F1 tool_execution must be partial"
+      ],
+      "outcome": "unknown",
+      "seconds": 93.843,
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 82304,
+        "input_tokens": 102314,
+        "output_tokens": 3418,
+        "reasoning_output_tokens": 20
+      },
+      "warnings": [
+        "findings[0]: category 'tool_execution' is supported by unstructured log_line references; the category evidence rule cannot be applied. Reviewer must check the excerpts"
+      ]
+    }
+  },
+  "offline": {
+    "earlier_zip": {
+      "citations": 60,
+      "excerpts": 55,
+      "reports": 3,
+      "warnings": 1
+    },
+    "examples": {
+      "citations": 153,
+      "excerpts": 147,
+      "reports": 5,
+      "warnings": 0
+    },
+    "first_draft": {
+      "citations": 15,
+      "excerpts": 14,
+      "warnings": []
+    },
+    "plain_controls": {
+      "rejected": {
+        "03-plain-r2": [
+          "hypotheses[1].references[1]: excerpt must not be empty"
+        ],
+        "05-plain-r1": [
+          "hypotheses[0].references[1]: excerpt must not be empty",
+          "regression_test proposed requires non-empty targets"
+        ],
+        "07-plain-r2": [
+          "findings[0]: category 'environment_provider' needs a reference to a failed tool_result or error event"
+        ]
+      },
+      "reports": 6
+    },
+    "source": {
+      "citations": 349,
+      "excerpts": 329,
+      "reports": 13,
+      "warnings": 0
+    },
+    "v0_zip": {
+      "citations": 71,
+      "excerpts": 67,
+      "reports": 3,
+      "warnings": 0
+    }
+  },
+  "zip_sha256": "0b93e7c01de2ebdbfb2a96001fb2b01b8e5100d7f902d6ff392552b51d8c4a9a"
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a release ZIP of the skill: one top-level folder, a manifest, install/remove instructions.
+"""Build the frozen skill ZIP and its separately checksummed review files.
 
 Usage: python3 scripts/build_release.py [--out dist]
 
@@ -30,6 +30,11 @@ SECRET_PATTERNS = [
     )
 ]
 FIXED_DATE = (1980, 1, 1, 0, 0, 0)
+COMPANIONS = (REPO / "LICENSE", REPO / "docs/INSTALL.md", REPO / "scripts/awo_to_bundle.py")
+PAYLOAD = {
+    "SKILL.md", "scripts/trace_tools.py", "references/bundle-schema.md",
+    "references/evidence-contract.md", "references/failure-taxonomy.md", "references/report-schema.md",
+}
 
 
 def skill_version() -> str:
@@ -43,6 +48,8 @@ def skill_version() -> str:
 def collect_files() -> list[Path]:
     files = []
     for p in sorted(SKILL_DIR.rglob("*")):
+        if p.is_symlink():
+            raise SystemExit(f"refusing to package a symlink: {p.name}")
         if p.is_dir():
             continue
         if any(part in EXCLUDE_DIRS for part in p.relative_to(SKILL_DIR).parts):
@@ -120,20 +127,20 @@ sensitive logs in a host you would not paste them into.
 
 
 def build(out_dir: Path) -> Path:
-    version = skill_version()
     files = collect_files()
-    if not files or SKILL_DIR / "SKILL.md" not in files:
-        raise SystemExit("skill folder is missing SKILL.md")
-    hits = scan_secrets(files)
+    if {p.relative_to(SKILL_DIR).as_posix() for p in files} != PAYLOAD:
+        raise SystemExit("skill folder differs from the six approved release files")
+    version = skill_version()
+    hits = scan_secrets([*files, *COMPANIONS])
     if hits:
         raise SystemExit("refusing to package: possible secrets found:\n  " + "\n  ".join(hits))
-    for p in files:
-        rel = p.relative_to(REPO)
-        if "evaluation" in rel.parts or "tests" in rel.parts:
-            raise SystemExit(f"refusing to package evaluation or test material: {rel}")
-
     out_dir.mkdir(parents=True, exist_ok=True)
     zip_path = out_dir / f"{SKILL_NAME}-{version}.zip"
+    products = [zip_path, zip_path.with_suffix(".zip.sha256"), out_dir / "SHA256SUMS"]
+    products.extend(out_dir / source.name for source in COMPANIONS)
+    for product in products:
+        if product.is_symlink() or product.resolve() in COMPANIONS:
+            raise SystemExit(f"refusing to overwrite a symlink or source file: {product}")
     manifest_lines = []
     entries: list[tuple[str, bytes]] = []
     for p in files:
@@ -156,9 +163,17 @@ def build(out_dir: Path) -> Path:
             zf.writestr(info, data)
     digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     (out_dir / f"{zip_path.name}.sha256").write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+    # Keep the historical ZIP unchanged. The current instructions, licence
+    # and standalone converter are siblings, never installed as skill files.
+    for source in COMPANIONS:
+        (out_dir / source.name).write_bytes(source.read_bytes())
+    checksums = (f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+                 for p in sorted(products) if p.name != "SHA256SUMS")
+    (out_dir / "SHA256SUMS").write_text("".join(checksums), encoding="utf-8")
     print(f"wrote {zip_path} ({zip_path.stat().st_size} bytes)")
     print(f"sha256 {digest}")
     print(f"{len(entries)} entries")
+    print(f"companion files and checksums in {out_dir}")
     return zip_path
 
 
