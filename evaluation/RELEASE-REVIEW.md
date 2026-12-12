@@ -47,6 +47,15 @@ inference requires a separate decision.
 
 ## Reproduce offline
 
+On 12 December 2026, three clean `git archive` exports of `fa1a1d4` each
+passed **131 tests** with pytest 9.2.0. CPython 3.12.14, 3.13.15 and
+3.14.9 used zlib 1.2.12 on macOS. Two builds per export reproduced all
+six files in `dist/` byte for byte. The ZIP contains eight entries and is
+25,076 bytes. Each runtime installed it into both project layouts,
+verified the seven manifest entries, and reproduced all five examples
+without a model. This matrix exercises the packaged helper. Live host
+results are limited to the table above.
+
 Run in the repository root with Python 3.11+ and pytest for the last step.
 The replay never sends prompts or executes commands copied from a trace.
 

@@ -12,8 +12,10 @@ The three-trial allowance is exhausted.
 ## Case review
 
 **A.** The launcher mistakenly disabled `code_mode` and `code_mode_host`.
+Preflight passed because a direct sandbox check could still run the helper.
 The CLI exited 0, but [stderr](runs/case-a/cli.stderr) records five tool
-routing errors. The session could not inspect the input. Before B and C,
+routing errors. The session could not inspect the input. The launcher
+stopped on the missing report. Before B and C,
 the operator removed both disable flags, enabled the host, moved the
 ephemeral CLI home outside system temp to address a separate path warning,
 and repeated preflight. A was never rerun.
@@ -61,7 +63,8 @@ supplied no API keys. These records do not measure cash cost.
 
 - Commit `e989f73` froze the [protocol](PROTOCOL.md) and [prompts](prompts.json)
   before launch. The [original hashes](../e2e/FROZEN.sha256) from `8fe396c`
-  still match. Each [receipt](runs/) records hashes for one prompt, eight
+  still match. Each project received just its input. The expectations
+  stayed outside. Each [receipt](runs/) records hashes for one prompt, eight
   installed files and one input. All three used the D25 ZIP
   `0b93e7c01de2ebdbfb2a96001fb2b01b8e5100d7f902d6ff392552b51d8c4a9a`.
 - Scanner and preflight fields record the launcher's checks, including

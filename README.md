@@ -87,8 +87,9 @@ in the five completed reports on the exact ZIP passed. The checker rejected
 a fabricated excerpt at every position. These checks cannot determine
 whether a causal claim is true.
 
-- **Offline tests** cover the original helper, release packaging, negative
-  controls, context omission, the standalone adapter and evidence replay.
+- **131 offline tests** passed on Python 3.12, 3.13 and 3.14. They cover
+  the original helper, release packaging, negative controls, context
+  omission, the standalone adapter and evidence replay.
 - **Historical pilot** used Claude Code on ten synthetic fixtures from source.
   The 13 skill reports passed the checker. All matched the original retrospective
   outcome, category and divergence keys. The [revised keys](evaluation/expected-revised/README.md)
@@ -117,7 +118,8 @@ Claude Code. The ZIP is unchanged from September, so its internal
 `INSTALL.md` predates the Codex results. The build places current
 instructions, the MIT licence and the optional adapter beside it.
 
-In a fresh session with the skill installed, try this on the included example.
+In a fresh session with the skill installed, try the example from the
+source checkout. The ZIP excludes the examples and evaluation files.
 
 > Use the installed $agent-failure-analysis skill to investigate examples/calculation-mistake/bundle.json. What happened, and which causes remain hypotheses? Check and render the report under work/.
 
